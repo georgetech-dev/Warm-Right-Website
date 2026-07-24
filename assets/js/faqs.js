@@ -1,6 +1,7 @@
 (function () {
   const SECTION_TABLE = 'site_faq_sections';
   const ITEM_TABLE = 'site_faq_items';
+  const CACHE_TTL_MS = 60 * 1000;
 
   function pageKeyFromPath() {
     const parts = window.location.pathname.toLowerCase().split('/').filter(Boolean);
@@ -114,30 +115,33 @@
     const pageKey = pageKeyFromPath();
     const sectionKeys = sections.map(section => section.dataset.faqSection).filter(Boolean);
 
-    const { data: sectionRows, error: sectionError } = await window.db
-      .from(SECTION_TABLE)
-      .select('*')
-      .eq('page_key', pageKey)
-      .in('section_key', sectionKeys);
+    const loader = async () => {
+      const { data: sectionRows, error: sectionError } = await window.db
+        .from(SECTION_TABLE)
+        .select('*')
+        .eq('page_key', pageKey)
+        .in('section_key', sectionKeys);
 
-    if (sectionError || !sectionRows?.length) {
-      activateFaqs(document);
-      return;
-    }
+      if (sectionError || !sectionRows?.length) return { sections: [], items: [] };
 
-    const activeSections = sectionRows.filter(section => section.is_active !== false);
+      const activeSections = sectionRows.filter(section => section.is_active !== false);
+      if (!activeSections.length) return { sections: [], items: [] };
+
+      const { data: itemRows, error: itemError } = await window.db
+        .from(ITEM_TABLE)
+        .select('*')
+        .in('section_key', activeSections.map(section => section.section_key))
+        .order('sort_order', { ascending: true });
+
+      if (itemError) throw itemError;
+      return { sections: activeSections, items: itemRows || [] };
+    };
+
+    const result = await (window.WarmRightPublicCache?.fetch(`faqs:${pageKey}`, CACHE_TTL_MS, loader) || loader());
+    const activeSections = result.sections || [];
+    const itemRows = result.items || [];
+
     if (!activeSections.length) {
-      activateFaqs(document);
-      return;
-    }
-
-    const { data: itemRows, error: itemError } = await window.db
-      .from(ITEM_TABLE)
-      .select('*')
-      .in('section_key', activeSections.map(section => section.section_key))
-      .order('sort_order', { ascending: true });
-
-    if (itemError) {
       activateFaqs(document);
       return;
     }

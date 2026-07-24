@@ -1,6 +1,7 @@
 (function () {
   const LIST_TABLE = 'site_feature_lists';
   const ITEM_TABLE = 'site_feature_list_items';
+  const CACHE_TTL_MS = 60 * 1000;
 
   function pageKeyFromPath() {
     const parts = window.location.pathname.toLowerCase().split('/').filter(Boolean);
@@ -81,22 +82,29 @@
 
     const pageKey = pageKeyFromPath();
     const keys = targets.map(list => list.dataset.featureList).filter(Boolean);
-    const { data: lists, error: listsError } = await window.db
-      .from(LIST_TABLE)
-      .select('*')
-      .eq('page_key', pageKey)
-      .in('list_key', keys);
-    if (listsError || !lists?.length) return;
+    const loader = async () => {
+      const { data: lists, error: listsError } = await window.db
+        .from(LIST_TABLE)
+        .select('*')
+        .eq('page_key', pageKey)
+        .in('list_key', keys);
+      if (listsError || !lists?.length) return { lists: [], items: [] };
 
-    const activeLists = lists.filter(list => list.is_active !== false);
+      const activeLists = lists.filter(list => list.is_active !== false);
+      if (!activeLists.length) return { lists: [], items: [] };
+
+      const { data: items, error: itemsError } = await window.db
+        .from(ITEM_TABLE)
+        .select('*')
+        .in('list_key', activeLists.map(list => list.list_key))
+        .order('sort_order', { ascending: true });
+      if (itemsError) throw itemsError;
+      return { lists: activeLists, items: items || [] };
+    };
+    const result = await (window.WarmRightPublicCache?.fetch(`feature-lists:${pageKey}`, CACHE_TTL_MS, loader) || loader());
+    const activeLists = result.lists || [];
+    const items = result.items || [];
     if (!activeLists.length) return;
-
-    const { data: items, error: itemsError } = await window.db
-      .from(ITEM_TABLE)
-      .select('*')
-      .in('list_key', activeLists.map(list => list.list_key))
-      .order('sort_order', { ascending: true });
-    if (itemsError || !items) return;
 
     const listMap = new Map(activeLists.map(list => [list.list_key, list]));
     const itemGroups = items.reduce((acc, item) => {

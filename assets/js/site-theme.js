@@ -1,6 +1,7 @@
 (function () {
   const STORAGE_KEY = 'warmright-theme-preference';
   const CACHE_KEY = 'warmright-theme-settings';
+  const SETTINGS_TTL_MS = 60 * 1000;
   const DEFAULTS = {
     light: { page_background:'#f9f6f2', surface:'#ffffff', text_primary:'#0f1724', text_secondary:'#5c5c5c', primary:'#0a2c66', accent:'#2a6f7b', highlight:'#d97706', nav_background:'#0a2c66', nav_text:'#ffffff', nav_hover_text:'#ffd166', nav_dropdown_background:'#ffffff', nav_dropdown_text:'#0a2c66', nav_dropdown_hover_background:'#fff7e6', nav_dropdown_hover_text:'#d97706', footer_background:'#062940', footer_text:'#ffffff', feature_list_item_background:'#ffffff', feature_list_item_text:'#0f1724', feature_list_icon_tint:'#0f1724', faq_item_background:'#ffffff', faq_item_text:'#334155', faq_question_text:'#0a2c66', faq_toggle_text:'#d63c2c', faq_border:'#dbe4ef', testimonial_form_background:'#ffffff', testimonial_form_text:'#0f1724', testimonial_input_background:'#ffffff', testimonial_input_text:'#0f1724', testimonial_input_border:'#d8e2ee', testimonial_support_background:'#f8fbff', testimonial_support_text:'#344054', background_image:'', use_background_image:'false' },
     dark: { page_background:'#181b20', surface:'#242a31', text_primary:'#f5f7fa', text_secondary:'#cbd5e1', primary:'#7db7ff', accent:'#5ac8c8', highlight:'#f59e0b', nav_background:'#101827', nav_text:'#ffffff', nav_hover_text:'#f59e0b', nav_dropdown_background:'#111827', nav_dropdown_text:'#ffffff', nav_dropdown_hover_background:'#1f2937', nav_dropdown_hover_text:'#fbbf24', footer_background:'#0b111b', footer_text:'#f8fafc', feature_list_item_background:'#f8fafc', feature_list_item_text:'#0f1724', feature_list_icon_tint:'#0f1724', faq_item_background:'#f8fafc', faq_item_text:'#0f1724', faq_question_text:'#0a2c66', faq_toggle_text:'#d63c2c', faq_border:'#334155', testimonial_form_background:'#111827', testimonial_form_text:'#f8fafc', testimonial_input_background:'#0f172a', testimonial_input_text:'#f8fafc', testimonial_input_border:'#334155', testimonial_support_background:'#1b2635', testimonial_support_text:'#dbe5f2', background_image:'', use_background_image:'false' },
@@ -103,8 +104,12 @@
   async function initialise() {
     apply();
     if (!window.db) return;
-    const { data, error } = await window.db.from('site_settings').select('setting_key,setting_value').like('setting_key', 'theme_%');
-    if (error) { console.warn('Website theme settings could not be loaded:', error.message); return; }
+    const loader = async () => {
+      const { data, error } = await window.db.from('site_settings').select('setting_key,setting_value').like('setting_key', 'theme_%');
+      if (error) throw error;
+      return data || [];
+    };
+    const data = await (window.WarmRightPublicCache?.fetch('theme-settings', SETTINGS_TTL_MS, loader) || loader());
     settings = { light:{}, dark:{} };
     for (const row of data || []) {
       const match = row.setting_key.match(/^theme_(light|dark)_(.+)$/);

@@ -1,6 +1,7 @@
 (function () {
   const PAGE_TABLE = 'site_pages';
   const TILE_TABLE = 'site_carousel_tiles';
+  const CACHE_TTL_MS = 60 * 1000;
 
   function normalizePath(path) {
     if (!path) return '/';
@@ -251,14 +252,22 @@
     }
 
     try {
-      const [{ data: pages, error: pageError }, { data: tiles, error: tileError }] = await Promise.all([
-        window.db.from(PAGE_TABLE).select('page_key,title,url,is_active,sort_order,nav_group'),
-        window.db.from(TILE_TABLE).select('carousel_key,title,description,image_url,link_url,sort_order,is_active')
-      ]);
+      const loader = async () => {
+        const [{ data: pages, error: pageError }, { data: tiles, error: tileError }] = await Promise.all([
+          window.db.from(PAGE_TABLE).select('page_key,title,url,is_active,sort_order,nav_group'),
+          window.db.from(TILE_TABLE).select('carousel_key,title,description,image_url,link_url,sort_order,is_active')
+        ]);
+        if (pageError) throw pageError;
+        if (tileError) throw tileError;
+        return { pages: pages || [], tiles: tiles || [] };
+      };
+      const result = await (window.WarmRightPublicCache?.fetch('site-management-public', CACHE_TTL_MS, loader) || loader());
+      const pages = result.pages || [];
+      const tiles = result.tiles || [];
 
-      if (!pageError && pages?.length) applyPageVisibility(pages);
-      if (!tileError && tiles?.length) applyCarouselTiles(tiles);
-      if (tileError || !tiles?.length) markCarouselsReady();
+      if (pages.length) applyPageVisibility(pages);
+      if (tiles.length) applyCarouselTiles(tiles);
+      else markCarouselsReady();
     } catch (err) {
       console.warn('Site management data unavailable; using static content.', err);
       markCarouselsReady();

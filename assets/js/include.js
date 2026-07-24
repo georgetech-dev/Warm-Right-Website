@@ -51,6 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   Promise.allSettled([
     initPublicDatabase(),
+    loadScriptOnce(siteRoot + "assets/js/public-data-cache.js?v=1"),
     loadScriptOnce(siteRoot + "assets/js/public-image-resolver.js?v=1"),
     loadScriptOnce(siteRoot + "assets/js/sanitize-rich-html.js?v=1"),
     loadScriptOnce(siteRoot + "assets/js/site-theme.js?v=5"),

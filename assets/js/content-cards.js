@@ -1,4 +1,6 @@
 (function () {
+  const CACHE_TTL_MS = 60 * 1000;
+
   function pageKeyFromPath() {
     const parts = window.location.pathname.toLowerCase().split('/').filter(Boolean);
     const isGitHub = window.location.hostname.includes('github.io');
@@ -116,13 +118,18 @@
       return;
     }
 
-    const { data, error } = await window.db
-      .from('site_content_cards')
-      .select('*')
-      .eq('page_key', pageKey)
-      .in('card_key', keys);
+    const loader = async () => {
+      const { data, error } = await window.db
+        .from('site_content_cards')
+        .select('*')
+        .eq('page_key', pageKey)
+        .in('card_key', keys);
+      if (error) throw error;
+      return data || [];
+    };
+    const data = await (window.WarmRightPublicCache?.fetch(`content-cards:${pageKey}`, CACHE_TTL_MS, loader) || loader());
 
-    if (error || !data) return;
+    if (!data) return;
     const cards = new Map(data.map(card => [card.card_key, card]));
     targets.forEach(el => {
       const card = cards.get(el.dataset.contentCard);

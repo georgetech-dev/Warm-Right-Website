@@ -1,4 +1,6 @@
 (function () {
+  const CACHE_TTL_MS = 60 * 1000;
+
   function pageKeyFromPath() {
     const parts = window.location.pathname.toLowerCase().split('/').filter(Boolean);
     const isGitHub = window.location.hostname.includes('github.io');
@@ -103,13 +105,18 @@
       return;
     }
 
-    const { data, error } = await window.db
-      .from('site_heroes')
-      .select('*')
-      .eq('page_key', pageKey)
-      .order('sort_order', { ascending: true });
+    const loader = async () => {
+      const { data, error } = await window.db
+        .from('site_heroes')
+        .select('*')
+        .eq('page_key', pageKey)
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      return data || [];
+    };
+    const data = await (window.WarmRightPublicCache?.fetch(`heroes:${pageKey}`, CACHE_TTL_MS, loader) || loader());
 
-    if (error || !data || !data.length) {
+    if (!data || !data.length) {
       renderRows(fallbackRows(pageKey));
       return;
     }
