@@ -190,7 +190,7 @@
   <div class="tabs-wrapper">
     <div class="tab-buttons">
       <button class="tab-btn active" onclick="openTab(event, 'tab-jobs')">Importer</button>
-      <button class="tab-btn" style="display:none" onclick="openTab(event, 'tab-homeserve')">HomeServe Tracker</button>
+      <button class="tab-btn" onclick="openTab(event, 'tab-homeserve')">HomeServe Tracker</button>
       <button class="tab-btn" onclick="openTab(event, 'tab-inventory')">Inventory</button>
       <button class="tab-btn" onclick="openTab(event, 'tab-website')">Website Management</button>
       <button class="tab-btn" onclick="openTab(event, 'tab-customers')">Customers</button>
@@ -224,9 +224,13 @@
     </div>
   </div>
 
-  <div id="tab-homeserve" class="tab-content" style="display:none">
+  <div id="tab-homeserve" class="tab-content">
     <div class="menu-grid">
-      
+      <a href="../admin/homeserve-tracker.html" class="card">
+        <div style="font-size: 40px; margin-bottom: 10px;">TRACK</div>
+        <h3>Payment Hub</h3>
+        <p>Import jobs, remittances and manage HomeServe tracking</p>
+      </a>
     </div>
   </div>
 
@@ -433,6 +437,7 @@
 
       const sectionMap = {
         'tab-jobs': 'importer',
+        'tab-homeserve': 'homeserve',
         'tab-inventory': 'inventory',
         'tab-website': 'website',
         'tab-customers': 'customers',
@@ -451,7 +456,7 @@
 
     function openInitialTabFromHash() {
       const hashTab = window.location.hash.replace('#', '');
-      if (!hashTab || hashTab === 'tab-homeserve') return;
+      if (!hashTab) return;
       const targetTab = document.getElementById(hashTab);
       const targetButton = Array.from(document.getElementsByClassName('tab-btn')).find(button =>
         button.getAttribute('onclick')?.includes(`'${hashTab}'`)

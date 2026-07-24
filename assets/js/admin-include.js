@@ -201,6 +201,15 @@ const adminSectionNavDefinitions = [
         ]
     },
     {
+        key: 'homeserve',
+        title: 'HomeServe Tracker',
+        overviewHash: 'tab-homeserve',
+        ariaLabel: 'HomeServe tracker tools',
+        pages: [
+            { file: 'homeserve-tracker.html', label: 'Payment Hub' }
+        ]
+    },
+    {
         key: 'website',
         title: 'Website Management',
         overviewHash: 'tab-website',

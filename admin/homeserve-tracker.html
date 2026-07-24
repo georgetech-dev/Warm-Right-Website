@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeServe Tracker | Warm Right Ltd</title>
+  <link rel="icon" href="../assets/images/favicon.png">
+  <link rel="stylesheet" href="../assets/css/admin.css?v=20260702georgetech">
+  <link rel="stylesheet" href="../assets/css/homeserve-tracker.css?v=20260718f">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>window.adminPageTitle = 'HomeServe Tracker';</script>
+  <script src="../assets/js/admin-include.js?v=20260705theme"></script>
+</head>
+<body class="homeserve-admin-body">
+  <div id="admin-header-container"></div>
+
+  <div class="homeserve-admin-page">
+    <div id="homeserve-tracker-root" class="homeserve-tracker-root">
+      <div class="homeserve-loading-state">
+        <strong>Loading tracker...</strong>
+        <span>Bringing in the latest saved HomeServe payment hub data.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://axampuprcnauxbbijmmt.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4YW1wdXByY25hdXhiYmlqbW10Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3NDgyNjUsImV4cCI6MjA5MzMyNDI2NX0.Er1hMQbaXnR4hzHfR2my0SmtwUcUs49HaCVqYwMBHuQ';
+
+    window.HOMESERVE_TRACKER_TABLE = 'homeserve_tracker_states';
+    window.HOMESERVE_TRACKER_KEY = 'homeserve-payment-hub';
+
+    async function loadTrackerMarkup() {
+      const response = await fetch('homeserve-tracker-body.html?v=20260718c', { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Unable to load HomeServe tracker markup (${response.status}).`);
+      }
+      return response.text();
+    }
+
+    async function loadTrackerScript() {
+      const existing = document.querySelector('script[data-homeserve-tracker-script]');
+      if (existing) existing.remove();
+
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '../assets/js/homeserve-tracker.js?v=20260718c';
+        script.defer = true;
+        script.dataset.homeserveTrackerScript = 'true';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Unable to load HomeServe tracker logic.'));
+        document.body.appendChild(script);
+      });
+    }
+
+    async function initHomeServeTrackerPage() {
+      const root = document.getElementById('homeserve-tracker-root');
+
+      try {
+        window.db = window.db || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const session = await window.requireAdminSession({ silentRedirect: false });
+        if (!session) return;
+
+        window.HOMESERVE_TRACKER_USER_ID = session.user.id;
+        await window.loadAdminHeader(session);
+        root.innerHTML = await loadTrackerMarkup();
+        await loadTrackerScript();
+      } catch (error) {
+        console.error('HomeServe tracker bootstrap failed:', error);
+        root.innerHTML = `
+          <div class="homeserve-loading-state is-error">
+            <strong>HomeServe Tracker could not load.</strong>
+            <span>${error.message || 'Please refresh and try again.'}</span>
+          </div>
+        `;
+      } finally {
+        document.body.classList.add('homeserve-admin-ready');
+      }
+    }
+
+    initHomeServeTrackerPage();
+  </script>
+</body>
+</html>
