@@ -9,6 +9,7 @@ import {
   requestIp,
   requiredEnv,
 } from '../_shared/security.ts';
+import { mirrorCallbackToGeorgeTech } from '../_shared/georgetech-callbacks.ts';
 
 const HONEYPOT_FIELDS = ['website', 'company', 'url'];
 
@@ -29,6 +30,17 @@ Deno.serve(async (req) => {
     const payload = normalisePayload(body);
     const { data: request, error } = await db.from('callback_requests').insert(payload).select('id').single();
     if (error) throw error;
+    mirrorCallbackToGeorgeTech({
+      id: request.id,
+      customer_name: payload.customer_name,
+      customer_phone: payload.customer_phone,
+      customer_email: payload.customer_email,
+      preferred_time: payload.preferred_time,
+      description: payload.description,
+      source: 'warm-right-website',
+      source_reference: payload.source_page,
+      raw_payload: body,
+    }).catch((error) => console.error('GeorgeTech callback mirror failed:', error));
 
     const { data: settingsRows } = await db.from('site_settings')
       .select('setting_key,setting_value')
@@ -91,8 +103,8 @@ async function queueTeamEmail(db: ReturnType<typeof createClient>, requestId: st
 }
 
 async function queueCustomerEmail(db: ReturnType<typeof createClient>, requestId: string, payload: ReturnType<typeof normalisePayload>, publicSiteBaseUrl: string) {
-  const text = `Hello ${payload.customer_name},\n\nThank you. Your callback request has been received and a member of the Warm Right team will contact you.\n\nWarm Right Ltd\n0800 756 6748\ninfo@warmright.uk`;
-  const html = emailShell(`<h1 style="margin:0 0 14px;color:#062940;font-size:25px;">Callback requested</h1><p>Hello ${escapeHtml(payload.customer_name)},</p><p style="line-height:1.65;">Thank you. Your callback request has been received and a member of the Warm Right team will contact you.</p><p style="margin:22px 0 0;"><strong>Warm Right Ltd</strong><br><a href="tel:08007566748">0800 756 6748</a><br><a href="mailto:info@warmright.uk">info@warmright.uk</a></p>`, `${publicSiteBaseUrl}/assets/images/logo.png`);
+  const text = `Hello ${payload.customer_name},\n\nThank you. Your callback request has been received and a member of the Warm Right team will contact you.\n\nWarm Right Ltd`;
+  const html = emailShell(`<h1 style="margin:0 0 14px;color:#062940;font-size:25px;">Callback requested</h1><p>Hello ${escapeHtml(payload.customer_name)},</p><p style="line-height:1.65;">Thank you. Your callback request has been received and a member of the Warm Right team will contact you.</p><p style="margin:22px 0 0;"><strong>Warm Right Ltd</strong></p>`, `${publicSiteBaseUrl}/assets/images/logo.png`);
   await insertOutbox(db, { related_table:'callback_requests', related_id:requestId, from_email:senderAddress('Warm Right Ltd'), to_email:payload.customer_email, subject:'Your callback request has been received', text_body:text, html_body:html, status:'queued' });
 }
 

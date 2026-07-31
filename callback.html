@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Callback Queue | Warm Right Ltd</title>
+  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/base.css?v=20260713">
+  <link rel="stylesheet" href="assets/css/callback-status.css?v=20260729">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main class="callback-status-page">
+    <section class="callback-status-hero" aria-live="polite">
+      <img src="assets/images/logo.png" alt="Warm Right Ltd">
+      <p class="callback-kicker">Callback request</p>
+      <h1 id="status-heading">Check your callback</h1>
+      <p id="status-message">Enter the phone number you used for the callback request.</p>
+
+      <form id="phone-lookup-form" class="callback-lookup-form">
+        <label for="lookup-phone">Phone number</label>
+        <div>
+          <input id="lookup-phone" type="tel" autocomplete="tel" placeholder="Enter your phone number" required>
+          <button type="submit">Check Queue</button>
+        </div>
+      </form>
+
+      <div id="status-grid" class="status-grid" hidden>
+        <div><span>Queue position</span><strong id="status-position">-</strong></div>
+        <div><span>Estimated callback</span><strong id="status-estimate">-</strong></div>
+        <div><span>Status</span><strong id="status-state">-</strong></div>
+      </div>
+      <div class="status-actions">
+        <button id="cancel-request" type="button" disabled>Cancel Callback</button>
+        <a href="contact.html">Contact Us</a>
+      </div>
+      <p id="status-note" class="status-note"></p>
+    </section>
+  </main>
+  <script src="assets/js/callback-status.js?v=20260729"></script>
+</body>
+</html>

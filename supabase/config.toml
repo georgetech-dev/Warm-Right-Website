@@ -14,3 +14,9 @@ verify_jwt = false
 
 [functions.google-places]
 verify_jwt = false
+
+[functions.callback-queue-intake]
+verify_jwt = false
+
+[functions.resend-callback-webhook]
+verify_jwt = false

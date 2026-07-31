@@ -439,6 +439,14 @@
       background: rgba(6, 41, 64, 0.64);
     }
     .submit-overlay.active { display: flex; }
+    .testimonial-confetti-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+    }
     .submit-card {
       width: min(460px, 100%);
       background: var(--testimonial-form-background, #fff);
@@ -669,6 +677,7 @@
     let testimonialAddressTimer = null;
     let photoUploadDeclarationAccepted = false;
     let pendingPhotoInputId = '';
+    let testimonialConfettiHasLaunched = false;
     const TESTIMONIAL_PERMISSION_WORDING_VERSION = 'testimonial-permissions-v1.0-2026-07';
 
     document.querySelectorAll('#rating-picker input[name="rating"]').forEach((input) => {
@@ -1124,6 +1133,114 @@
       });
     }
 
+    function launchTestimonialConfetti() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'testimonial-confetti-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        canvas.remove();
+        return;
+      }
+      const colors = ['#123b75', '#ffb000', '#22c55e', '#38bdf8', '#ef4444', '#ffffff'];
+      const pieces = [];
+      const duration = 2600;
+      const start = performance.now();
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth * window.devicePixelRatio;
+        canvas.height = window.innerHeight * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      for (let i = 0; i < 180; i += 1) {
+        const burstSide = i % 3;
+        const originX = burstSide === 0
+          ? window.innerWidth / 2
+          : burstSide === 1
+            ? window.innerWidth * 0.18
+            : window.innerWidth * 0.82;
+        const originY = burstSide === 0 ? window.innerHeight * 0.3 : window.innerHeight * 0.42;
+        pieces.push({
+          x: originX + (Math.random() - 0.5) * 120,
+          y: originY + (Math.random() - 0.5) * 80,
+          size: 6 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          angle: Math.random() * Math.PI,
+          spin: (Math.random() - 0.5) * 0.28,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -8 - Math.random() * 8,
+          gravity: 0.22 + Math.random() * 0.12,
+          drag: 0.986 + Math.random() * 0.006,
+        });
+      }
+
+      function draw(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        pieces.forEach((piece) => {
+          piece.vx *= piece.drag;
+          piece.vy = piece.vy * piece.drag + piece.gravity;
+          piece.x += piece.vx;
+          piece.y += piece.vy;
+          piece.angle += piece.spin;
+
+          const fade = Math.max(0, 1 - elapsed / duration);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, fade * 1.4);
+          ctx.translate(piece.x, piece.y);
+          ctx.rotate(piece.angle);
+          ctx.fillStyle = piece.color;
+          ctx.fillRect(-piece.size / 2, -piece.size / 2, piece.size, piece.size * 0.58);
+          ctx.restore();
+        });
+
+        if (elapsed < duration) {
+          requestAnimationFrame(draw);
+        } else {
+          window.removeEventListener('resize', resizeCanvas);
+          canvas.remove();
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    function celebrateTestimonialSubmission() {
+      if (testimonialConfettiHasLaunched) return;
+      testimonialConfettiHasLaunched = true;
+      setTimeout(launchTestimonialConfetti, 120);
+    }
+
+    function watchTestimonialSuccessModal() {
+      const overlay = document.getElementById('submit-overlay');
+      const title = document.getElementById('submit-overlay-title');
+      if (!overlay || !title) return;
+
+      const checkSuccessState = () => {
+        const isThankYou = title.textContent.trim().toLowerCase() === 'thank you';
+        if (overlay.classList.contains('active') && isThankYou) {
+          celebrateTestimonialSubmission();
+        }
+      };
+
+      new MutationObserver(checkSuccessState).observe(overlay, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+      });
+      checkSuccessState();
+    }
+
     document.getElementById('testimonial-submit-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -1134,6 +1251,7 @@
       const overlayMessage = document.getElementById('submit-overlay-message');
       overlay.classList.add('active');
       overlay.setAttribute('aria-hidden', 'false');
+      testimonialConfettiHasLaunched = false;
       overlayMessage.textContent = selectedPhotos.length
         ? 'Thank you for your images. It may take a little longer to submit. Thank you for your patience.'
         : 'Please wait while we send your feedback.';
@@ -1183,7 +1301,14 @@
       overlayMessage.textContent = 'Would you like to answer a few additional questions about your experience, engineer and insurer or agent? This really helps us improve customer service, development and training.';
       document.querySelector('#submit-overlay .spinner').style.display = 'none';
       document.getElementById('feedback-followup-actions').style.display = 'flex';
+      celebrateTestimonialSubmission();
     });
+
+    watchTestimonialSuccessModal();
+
+    if (new URLSearchParams(window.location.search).get('confetti') === '1') {
+      window.addEventListener('load', () => setTimeout(launchTestimonialConfetti, 300));
+    }
 
     function continueToFeedbackSurvey() {
       const params = new URLSearchParams({

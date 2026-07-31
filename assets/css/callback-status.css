@@ -1,0 +1,31 @@
+body { margin: 0; min-height: 100vh; background: #edf3f8; color: #10233f; font-family: Arial, Helvetica, sans-serif; }
+.callback-status-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+.callback-status-hero { width: min(760px, 100%); padding: 34px; box-sizing: border-box; border-radius: 8px; background: #fff; box-shadow: 0 18px 45px rgba(16,35,63,.12); }
+.callback-status-hero img { width: 168px; height: auto; display: block; margin-bottom: 26px; }
+.callback-kicker { margin: 0 0 8px; color: #d97706; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0; }
+h1 { margin: 0; color: #062940; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: 0; }
+#status-message { max-width: 620px; margin: 18px 0 0; color: #40566f; font-size: 1.08rem; line-height: 1.65; }
+#status-message a { color: #123b75; font-weight: 800; }
+.callback-lookup-form { margin-top: 24px; }
+.callback-lookup-form label { display: block; margin-bottom: 8px; color: #123b75; font-weight: 800; }
+.callback-lookup-form div { display: flex; gap: 10px; }
+.callback-lookup-form input { flex: 1; min-height: 46px; padding: 0 13px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+.callback-lookup-form button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px; background: #123b75; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.status-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 26px; }
+.status-grid div { padding: 18px; border: 1px solid #dbe7f2; border-radius: 8px; background: #f8fafc; }
+.status-grid span { display: block; color: #64748b; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.status-grid strong { display: block; margin-top: 8px; color: #123b75; font-size: 1.6rem; }
+.status-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.status-actions button, .status-actions a { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border-radius: 6px; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.status-actions button { border: 0; background: #b42318; color: #fff; }
+.status-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.status-actions a { border: 1px solid #cbd5e1; background: #fff; color: #123b75; }
+.status-note { min-height: 22px; margin: 16px 0 0; color: #166534; font-weight: 800; }
+.status-note.error { color: #b42318; }
+@media (max-width: 660px) {
+  .callback-status-page { padding: 14px; }
+  .callback-status-hero { padding: 24px; }
+  .status-grid { grid-template-columns: 1fr; }
+  .callback-lookup-form div { flex-direction: column; }
+  .status-actions button, .status-actions a { width: 100%; box-sizing: border-box; }
+}

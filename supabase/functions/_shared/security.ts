@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 export const defaultCorsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-callback-secret, svix-id, svix-timestamp, svix-signature',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
 };
 
