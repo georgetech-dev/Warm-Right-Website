@@ -64,7 +64,11 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     console.error(error);
-    return json({ error: error.message || 'Unexpected error.' }, error.status || 500);
+    const status = error.status || 500;
+    if (status >= 500) {
+      return json({ error: 'Sorry, we could not send your feedback just now.', code: 'feedback_submission_failed' }, status);
+    }
+    return json({ error: error.message || 'This request could not be accepted.', code: 'feedback_submission_validation_failed' }, status);
   }
 });
 

@@ -9,6 +9,9 @@ verify_jwt = false
 [functions.feedback-submission]
 verify_jwt = false
 
+[functions.feedback-support-report]
+verify_jwt = false
+
 [functions.site-analytics]
 verify_jwt = false
 
