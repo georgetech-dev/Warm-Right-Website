@@ -22,14 +22,29 @@ To send the magnet to fault finding when ready, set **only the magnet entry** to
 The card and bookmark keep their own pages. Only destinations on the same website
 are accepted. Self-redirects are ignored.
 
-Update the configuration script's `?v=1` in `land.html` to `?v=2` (and increment it
-on later edits), commit and publish the changes. The printed QR stays the same.
+Increment the configuration script's `?v=` number in `land.html` after edits, commit and publish the changes. The printed QR stays the same.
 The Christmas page stays available until you choose to edit or redirect it; it
 does not expire automatically.
 
 Missing or unknown sources show a generic welcome. Without JavaScript, visitors
-still get the generic page and working contact and booking links. All primary
-content is static and requires no database, API keys or Supabase changes.
+still get the generic page and working contact and booking links. The landing content is static and requires no Supabase changes. The header,
+footer, navigation, display preferences and existing contact functions use the
+same shared resources as the rest of the website. Inline snapshots of the shared
+header/footer provide a fallback if their normal include fails.
+
+The Christmas version adds a winter scene, hanging decorations, lights and snow.
+Snow can be paused; reduced-motion preferences disable the animation. Other
+sources keep their year-round styling. No other website pages are restyled.
+
+## Previewing locally
+
+Use the `add-qr-landing-page` branch. For the full shared navigation, serve the
+repository folder over HTTP rather than opening it as a file. If Python is
+installed, open a terminal in the repository and run `py -m http.server 8000`,
+then open `http://localhost:8000/land.html?source=christmas-2026`.
+Replace the source with `bookmark` or `magnet` for the other versions. Opening
+`land.html` directly still previews the design, but shared dynamic functions
+need a web server, as they do elsewhere on the website.
 
 ## Updating the Windows copy
 

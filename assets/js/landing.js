@@ -35,4 +35,54 @@
   if (campaign.pageTitle) document.title = campaign.pageTitle;
   document.querySelector('.qr-christmas-art').toggleAttribute('hidden', !campaign.festive);
   document.querySelector('.qr-home-art').toggleAttribute('hidden', !!campaign.festive);
+  document.body.classList.toggle('qr-festive', !!campaign.festive);
+  document.querySelector('.qr-festive-decor').hidden = !campaign.festive;
+  if (campaign.festive) initSnow();
+
+  function initSnow() {
+    const layer = document.getElementById('qr-snow');
+    const toggle = document.querySelector('.qr-snow-toggle');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const count = window.matchMedia('(max-width: 650px)').matches ? 30 : 48;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'qr-snowflake';
+      if ((i + 1) % 5 === 0) flake.textContent = '❄';
+      flake.style.setProperty('--snow-left', `${(i * 37.3) % 100}%`);
+      flake.style.setProperty('--snow-size', `${3 + i % 5}px`);
+      flake.style.setProperty('--snow-opacity', `${0.3 + (i % 5) * 0.1}`);
+      flake.style.setProperty('--snow-speed', `${17 + i % 13}s`);
+      flake.style.setProperty('--snow-delay', `${-((i * 7) % 29)}s`);
+      flake.style.setProperty('--snow-drift', `${-35 + (i * 11) % 90}px`);
+      fragment.appendChild(flake);
+    }
+    layer.appendChild(fragment);
+    let paused = false;
+    function syncMotion() {
+      layer.hidden = motion.matches;
+      toggle.hidden = motion.matches;
+      document.body.classList.toggle('qr-snow-paused', paused || motion.matches);
+      toggle.setAttribute('aria-pressed', String(!paused && !motion.matches));
+      toggle.textContent = paused ? 'Let it snow' : 'Pause snow';
+    }
+    toggle.addEventListener('click', () => { paused = !paused; syncMotion(); });
+    motion.addEventListener('change', syncMotion);
+    function sizeSnow() {
+      const footer = document.getElementById('footer');
+      const main = document.querySelector('.qr-main');
+      const height = Math.max(window.innerHeight, footer.offsetTop + footer.offsetHeight, main.offsetTop + main.offsetHeight);
+      layer.style.setProperty('--snow-height', `${height}px`);
+    }
+    const observer = new ResizeObserver(sizeSnow);
+    observer.observe(document.body);
+    observer.observe(document.querySelector('.qr-main'));
+    observer.observe(document.getElementById('footer'));
+    window.addEventListener('resize', sizeSnow);
+    document.addEventListener('visibilitychange', () => {
+      document.body.classList.toggle('qr-page-hidden', document.hidden);
+    });
+    sizeSnow();
+    syncMotion();
+  }
 })();
