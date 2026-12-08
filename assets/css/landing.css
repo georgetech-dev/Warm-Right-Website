@@ -1,0 +1,115 @@
+/* QR pages use the site's normal styles, theme, navigation and footer.
+   These additions are scoped to the landing page and its seasonal decoration. */
+.qr-page { position: relative; min-height: 100%; }
+.qr-page [hidden] { display: none !important; }
+.qr-skip { position: absolute; top: -100px; left: 16px; padding: 12px; background: var(--tile-background); color: var(--text-primary); z-index: 2000; }
+.qr-skip:focus { top: 12px; }
+.qr-page a:focus-visible, .qr-snow-toggle:focus-visible { outline: 3px solid var(--highlight-amber); outline-offset: 5px; }
+/* Keep the actual site header visible even if a shared resource is slow. */
+.qr-page #main-nav-bar.header { opacity: 1; transform: none; }
+.qr-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 500px;
+  padding: 120px 24px 70px;
+  margin: 0 10px;
+  border-radius: 0 0 20px 20px;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(#06192c99, #06192caa), url('../images/home-hero.jpg') center 45% / cover;
+}
+.qr-hero-inner { position: relative; z-index: 2; max-width: 850px; }
+.qr-eyebrow { margin: 0 0 16px; color: #ffe0a2; font-size: .85rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.qr-hero h1 { margin: 0 auto 20px; max-width: 850px; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.qr-hero #qr-subtitle { max-width: 620px; margin: 0 auto; font-size: 1.25rem; line-height: 1.7; color: #fff; }
+.qr-hero-signoff { margin: 24px 0 0; font-size: .95rem; color: #e1edf7; }
+.qr-main { padding-top: 28px; padding-bottom: 20px; }
+.qr-main .section-heading { margin: 0 0 22px; padding-bottom: 8px; color: var(--text-primary); }
+.qr-message-panel {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tile-background);
+  box-shadow: 0 12px 32px rgba(10, 44, 102, .08);
+  color: var(--text-primary);
+}
+.qr-art { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px; border-right: 5px solid var(--accent-teal); background: var(--background-alt); }
+.qr-christmas-art { display: block; width: 170px; max-width: 100%; height: auto; }
+.qr-home-art img { width: 150px; height: 150px; object-fit: contain; }
+.qr-art #qr-art-caption { display: block; padding-top: 8px; font-size: .66rem; font-weight: 600; text-align: center; letter-spacing: .1em; color: var(--text-secondary); }
+.qr-message { padding: 32px 36px; align-self: center; }
+.qr-message > p { margin: 0 0 16px; line-height: 1.85; font-size: 1.05rem; }
+.qr-message > p:first-child { font-weight: 500; }
+.qr-message #qr-message-secondary { color: var(--text-secondary); }
+.qr-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.qr-actions a { display: inline-flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 48px; }
+.qr-actions .qr-contact-button { background: var(--accent-teal); }
+.qr-actions .qr-contact-button:hover { background: var(--accent-orange); }
+.qr-message .qr-signoff { margin: 0; font-size: .95rem; color: var(--primary-blue); font-weight: 600; }
+.qr-nojs { margin-top: 16px; }
+/* A snowy Christmas scene, lights and ornaments sit within the usual hero. */
+.qr-festive .qr-hero {
+  background: linear-gradient(180deg, rgba(4, 18, 42, .12), rgba(4, 18, 42, .18)), url('../images/qr-christmas-scene.svg') center bottom / cover;
+  min-height: 540px;
+}
+.qr-festive .qr-hero h1 { text-shadow: 0 3px 20px rgba(0, 0, 0, .35); }
+.qr-festive .qr-hero-inner { padding-bottom: 40px; }
+.qr-festive .qr-message-panel { border-bottom: 3px solid #d3ac62; }
+.qr-festive .qr-art { background: #f5efe4; }
+.qr-festive .qr-art #qr-art-caption { color: #6c5835; }
+.qr-festive-decor { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.qr-lights { position: absolute; top: 88px; left: -2%; width: 104%; height: 45px; display: flex; justify-content: space-around; border-top: 2px solid #325946; border-radius: 50%; transform: rotate(-1deg); }
+.qr-lights i { width: 9px; height: 15px; margin-top: 4px; border-radius: 40% 40% 55% 55%; background: #ffd987; box-shadow: 0 0 9px 3px #ffcf7070; }
+.qr-lights i:nth-child(3n) { background: #e58b78; box-shadow: 0 0 9px 3px #dc6c5866; }
+.qr-lights i:nth-child(3n + 1) { background: #bfe4ce; box-shadow: 0 0 9px 3px #90c9ab55; }
+.qr-lights i:nth-child(2n) { margin-top: 14px; }
+.qr-lights i:nth-child(4n) { margin-top: 20px; }
+.qr-bauble { position: absolute; top: 0; width: 65px; height: 65px; border-radius: 50%; }
+.qr-bauble::before { content: ''; position: absolute; width: 1px; background: #e9c87d; bottom: 100%; left: 50%; height: 150px; }
+.qr-bauble::after { content: ''; position: absolute; top: -6px; left: calc(50% - 7px); width: 14px; height: 9px; border-radius: 2px; background: #d1ab5e; }
+.qr-bauble-red { left: 6%; top: 169px; background: radial-gradient(circle at 30% 25%, #db776c, #a32e36 65%); box-shadow: inset -6px -6px 10px #5b182855; }
+.qr-bauble-gold { right: 7%; top: 151px; width: 78px; height: 78px; background: radial-gradient(circle at 30% 25%, #ffe3a0, #b7802e 70%); box-shadow: inset -6px -6px 10px #78521f55; }
+.qr-bauble-small { left: 12%; top: 125px; width: 35px; height: 35px; background: radial-gradient(circle at 30% 25%, #efdc9f, #b7802e 70%); }
+/* Snow follows the page, never captures input, and leaves navigation above it. */
+#qr-snow { position: absolute; inset: 0 0 auto; height: var(--snow-height, 100vh); overflow: hidden; pointer-events: none; z-index: 6; }
+.qr-snowflake { position: absolute; top: -40px; left: var(--snow-left); width: var(--snow-size); height: var(--snow-size); border-radius: 50%; background: #fff; opacity: var(--snow-opacity); filter: drop-shadow(0 1px 1px #0a2c6640); animation: qr-snowfall var(--snow-speed) linear var(--snow-delay) infinite; will-change: transform; }
+.qr-snowflake:nth-child(5n) { width: auto; height: auto; border-radius: 0; background: none; font-size: 16px; line-height: 1; color: #fff; }
+@keyframes qr-snowfall { from { transform: translate3d(0, -30px, 0) rotate(0deg); } to { transform: translate3d(var(--snow-drift), calc(var(--snow-height, 100vh) + 70px), 0) rotate(150deg); } }
+.qr-snow-paused .qr-snowflake, .qr-page-hidden .qr-snowflake { animation-play-state: paused; }
+.qr-snow-toggle { position: absolute; bottom: 22px; right: 24px; z-index: 8; min-height: 40px; padding: 8px 14px; border: 1px solid #ffffff70; border-radius: 7px; background: #061a35cc; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+@media (max-width: 1024px) {
+  .qr-hero { margin: 0; min-height: 410px; padding-top: 70px; }
+  .qr-festive .qr-hero { min-height: 440px; }
+  .qr-lights { top: 12px; }
+  .qr-bauble-red { top: 75px; left: 3%; width: 40px; height: 40px; }
+  .qr-bauble-gold { top: 60px; right: 3%; width: 45px; height: 45px; }
+  .qr-bauble-small { display: none; }
+}
+@media (max-width: 650px) {
+  .qr-hero, .qr-festive .qr-hero { min-height: 460px; padding: 86px 22px 84px; }
+  .qr-hero h1 { font-size: 2.35rem; line-height: 1.25; }
+  .qr-hero #qr-subtitle { font-size: 1.05rem; }
+  .qr-eyebrow { font-size: .72rem; letter-spacing: .1em; }
+  .qr-hero-signoff { font-size: .85rem; margin-top: 18px; }
+  .qr-festive .qr-hero-inner { padding-bottom: 8px; }
+  .qr-snow-toggle { bottom: 18px; right: 18px; }
+  .qr-lights i { width: 6px; height: 10px; }
+  .qr-main { padding-top: 24px; }
+  .qr-main .section-heading { font-size: 1.5rem; }
+  .qr-message-panel { grid-template-columns: 1fr; }
+  .qr-art { flex-direction: row; gap: 18px; padding: 12px 20px; border-right: 0; border-bottom: 4px solid var(--accent-teal); }
+  .qr-christmas-art { width: 110px; }
+  .qr-home-art img { width: 90px; height: 90px; }
+  .qr-art #qr-art-caption { max-width: 140px; font-size: .7rem; line-height: 1.7; }
+  .qr-message { padding: 24px 22px; }
+  .qr-actions { flex-direction: column; gap: 10px; }
+  .qr-actions a { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #qr-snow, .qr-snow-toggle { display: none !important; }
+  .qr-page .qr-actions a { transition: none; }
+}
