@@ -1,6 +1,19 @@
 (function () {
   'use strict';
 
+  // The shared loader uses website-root URLs. Keep fallback navigation and logos
+  // usable when this particular page is opened directly from the Windows folder.
+  if (window.location.protocol === 'file:') {
+    document.addEventListener('includesLoaded', () => {
+      const folder = new URL('.', window.location.href);
+      document.querySelectorAll('#header a[href], #header img[src], #footer a[href], #footer img[src]').forEach(element => {
+        const attribute = element.tagName === 'A' ? 'href' : 'src';
+        const value = element.getAttribute(attribute);
+        if (value?.startsWith('/')) element.setAttribute(attribute, new URL(value.replace(/^\/+/, ''), folder).href);
+      });
+    });
+  }
+
   const source = (new URLSearchParams(window.location.search).get('source') || '').trim().toLowerCase();
   const campaigns = window.WarmRightLanding || {};
   // Unknown sources (including inherited object keys) keep the generic welcome.
